@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bannerfall Tactics</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand"><span id="brandMark">⚑</span> BANNERFALL <span class="brandSub">TACTICS</span></div>
+    <div id="objectiveBar">
+      <span id="chapterLabel">Chapter I</span>
+      <span id="objectiveText">Rout the enemy force</span>
+      <span id="roundLabel">Round 1</span>
+      <span id="foesLabel">Foes 0</span>
+    </div>
+    <div id="topButtons">
+      <button id="threatBtn" title="Show enemy threat range (R)">Threat</button>
+      <button id="soundBtn" title="Toggle sound (M)">Sound On</button>
+      <button id="helpBtn" title="How to play (H)">Help</button>
+      <button id="restartBtn" title="Restart chapter">Restart</button>
+    </div>
+  </header>
+
+  <div id="turnStripWrap">
+    <div id="turnStripLabel">TURN<br>ORDER</div>
+    <div id="turnStrip"></div>
+    <div id="phaseBanner">Your move</div>
+  </div>
+
+  <main id="stage">
+    <div id="boardWrap">
+      <canvas id="board" width="896" height="640"></canvas>
+
+      <div id="titleOverlay" class="overlay">
+        <div class="titleCard">
+          <div class="titleFlag">⚑</div>
+          <h1>BANNERFALL</h1>
+          <div class="titleSub">T A C T I C S</div>
+          <p class="titleStory">The Ashen Warlord has seized the Vale. Lead five sworn companions
+          across ford, thornwood and keep — outmanoeuvre his warband on the grid,
+          use forest and high ground, and bring the black banner down.</p>
+          <div class="diffRow">
+            <span>Difficulty</span>
+            <button class="diffBtn selected" data-diff="normal">Normal</button>
+            <button class="diffBtn" data-diff="hard">Hard</button>
+          </div>
+          <button id="startBtn">▶&nbsp; Start Campaign</button>
+          <div class="chapterRow">
+            <button class="chapterBtn" data-map="0">I · Ember Ford</button>
+            <button class="chapterBtn" data-map="1">II · Thornwood</button>
+            <button class="chapterBtn" data-map="2">III · Ashen Keep</button>
+          </div>
+          <div class="howGrid">
+            <div><b>Move</b><span>Click a blue tile (or arrows + Enter). Units act in initiative order — fastest first.</span></div>
+            <div><b>Fight</b><span>After moving, click a red-ringed foe. Check the damage forecast first; foes counterattack.</span></div>
+            <div><b>Terrain</b><span>Forest &amp; mountains slow you but grant defence and dodge. Forts heal. Water blocks.</span></div>
+            <div><b>Keys</b><span>Arrows/WASD cursor · Enter confirm · E wait · U undo move · R threat · Esc cancel</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="endOverlay" class="overlay hidden">
+        <div class="titleCard endCard">
+          <div class="titleFlag" id="endFlag">⚑</div>
+          <h1 id="endTitle">VICTORY</h1>
+          <p class="titleStory" id="endText"></p>
+          <div id="endStats"></div>
+          <button id="nextBtn">Next Chapter ▶</button>
+          <div class="chapterRow">
+            <button id="againBtn">Play Again</button>
+            <button id="toTitleBtn">Title Screen</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="helpOverlay" class="overlay hidden">
+        <div class="titleCard helpCard">
+          <h2>How to play</h2>
+          <div class="howList">
+            <p><b>Initiative.</b> Every unit acts once per round, fastest first. The strip above the map shows who is next; the pulsing ring marks the active unit.</p>
+            <p><b>Your activation.</b> Blue tiles are where the active hero can move (terrain costs movement). Click one, then click a red-ringed enemy to attack, a green-ringed ally to heal (cleric), or press <b>E</b> / Wait. <b>U</b> undoes the move before you act. You may also attack without moving.</p>
+            <p><b>Forecast.</b> Hovering a target shows damage, hit chance, crit chance and the counterattack you would take. Archers strike at range 2–3 and cannot counter adjacent foes; mages hit Resistance instead of Defence.</p>
+            <p><b>Terrain.</b> Forest: cost 2, +2 Def, +15 dodge. Mountain: cost 3, +3 Def, +20 dodge (no cavalry). Fort: +3 Def, +20 dodge, heals 4 at round start. Village: +2 Def, heals 3. Water is impassable except by bridge.</p>
+            <p><b>Growth.</b> Heroes earn XP for fighting and healing and level up mid-battle, carrying levels into the next chapter.</p>
+            <p><b>Keys.</b> Arrows/WASD move the cursor, Enter/Space confirms, E waits, U undoes, R toggles enemy threat range, M mutes, H help, Esc cancels.</p>
+          </div>
+          <button id="closeHelpBtn">Back to Battle</button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="panel">
+      <section id="activeCard" class="card"></section>
+      <section id="previewCard" class="card hidden"></section>
+      <section id="hoverCard" class="card"></section>
+      <section id="actionCard" class="card">
+        <div id="actionHint">Select a destination.</div>
+        <div id="actionButtons">
+          <button id="waitBtn">Wait <span class="key">E</span></button>
+          <button id="undoBtn">Undo Move <span class="key">U</span></button>
+        </div>
+      </section>
+      <section id="logCard" class="card">
+        <div class="cardTitle">Battle Log</div>
+        <div id="log"></div>
+      </section>
+      <section id="legendCard" class="card">
+        <div class="cardTitle">Terrain</div>
+        <div id="legend">
+          <span><i class="sw forest"></i>Forest +2Def</span>
+          <span><i class="sw mountain"></i>Mountain +3Def</span>
+          <span><i class="sw fort"></i>Fort heals</span>
+          <span><i class="sw village"></i>Village heals</span>
+          <span><i class="sw water"></i>Water blocks</span>
+          <span><i class="sw road"></i>Road / bridge</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <footer id="footbar">Mouse or keyboard · Blue = move range · Red = attack target · Green = heal target · Hover any unit or tile to inspect it</footer>
+</div>
+<script src="src/data.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
